@@ -101,8 +101,13 @@ port = fake_smtp(mails)
 with TestClient(web.app) as admin:
     assert admin.get("/api/jobs").status_code == 401
     pw = (tmp / "home/data/FIRST_ADMIN_PASSWORD.txt").read_text().split("password: ")[1].split()[0]
+    assert admin.post("/api/login", json={"name": "admin", "password": pw}, headers={"Origin": "https://evil.example"}).status_code == 403
     assert admin.post("/api/login", json={"name": "admin", "password": "nope"}).status_code == 401
-    assert admin.post("/api/login", json={"name": "admin", "password": pw}).json()["role"] == "admin"
+    login = admin.post("/api/login", json={"name": "admin", "password": pw})
+    assert login.json()["role"] == "admin" and "HttpOnly" in login.headers["set-cookie"]
+    with TestClient(web.app) as secure_client:
+        secure_login = secure_client.post("/api/login", json={"name": "admin", "password": pw}, headers={"X-Forwarded-Proto": "https"})
+        assert "Secure" in secure_login.headers["set-cookie"]
 
     for n in ("bob", "eve"):
         assert admin.post("/api/users", json={"name": n, "password": n + "-password", "email": f"{n}@x.com"}).status_code == 200
