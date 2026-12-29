@@ -25,6 +25,7 @@ import urllib.request
 import zipfile
 from email.message import EmailMessage
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import uvicorn
 import yaml
@@ -133,6 +134,31 @@ def current_user(request: Request):
     if not u:
         raise HTTPException(401, "sign in first")
     return u
+
+
+def request_is_https(request):
+    forwarded = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower()
+    return request.url.scheme == "https" or forwarded == "https"
+
+
+def request_origin(request):
+    scheme = request.headers.get("x-forwarded-proto", "").split(",", 1)[0].strip().lower() or request.url.scheme
+    host = request.headers.get("x-forwarded-host", "").split(",", 1)[0].strip() or request.headers.get("host", "")
+    return f"{scheme}://{host}".rstrip("/")
+
+
+def browser_request_is_same_origin(request):
+    """Reject browser cross-site state changes while keeping non-browser API clients usable."""
+    supplied = request.headers.get("origin")
+    if not supplied:
+        referer = request.headers.get("referer")
+        if referer:
+            parsed = urlsplit(referer)
+            supplied = f"{parsed.scheme}://{parsed.netloc}"
+    if not supplied:
+        return True
+    parsed = urlsplit(supplied)
+    return bool(parsed.scheme and parsed.netloc and f"{parsed.scheme}://{parsed.netloc}".rstrip("/") == request_origin(request))
 
 
 def admin_user(u=Depends(current_user)):
@@ -598,6 +624,8 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 @app.middleware("http")
 async def guard(request: Request, call_next):
     path = request.url.path
+    if request.method in {"POST", "PUT", "PATCH", "DELETE"} and not browser_request_is_same_origin(request):
+        return JSONResponse({"detail": "cross-origin request refused"}, 403)
     if request.method == "POST" and (path in ("/api/jobs", "/api/datasets") or path.endswith("/predict")):  # refuse big anonymous uploads before they are read
         if not user_from_cookie(request):
             return JSONResponse({"detail": "sign in first"}, 401)
@@ -619,7 +647,7 @@ def index():
 # ---------- account ----------
 
 @app.post("/api/login")
-def login(body: dict, response: Response):
+def login(body: dict, request: Request, response: Response):
     name, pw = str(body.get("name", "")), str(body.get("password", ""))
     FAILS[name] = [t for t in FAILS.get(name, []) if t > time.time() - 300]
     if len(FAILS[name]) >= 5:
@@ -630,7 +658,7 @@ def login(body: dict, response: Response):
         raise HTTPException(401, "wrong name or password")
     tok = secrets.token_urlsafe(32)
     sql("insert into sessions values(?, ?, ?)", hashlib.sha256(tok.encode()).hexdigest(), name, time.time() + 12 * 3600)
-    response.set_cookie("gw_session", tok, httponly=True, samesite="lax", max_age=12 * 3600)
+    response.set_cookie("gw_session", tok, httponly=True, samesite="lax", secure=request_is_https(request), max_age=12 * 3600)
     return public_user(dict(rows[0]))
 
 
@@ -639,7 +667,7 @@ def logout(request: Request, response: Response):
     tok = request.cookies.get("gw_session")
     if tok:
         sql("delete from sessions where token = ?", hashlib.sha256(tok.encode()).hexdigest())
-    response.delete_cookie("gw_session")
+    response.delete_cookie("gw_session", secure=request_is_https(request), samesite="lax")
     return {"ok": True}
 
 

@@ -25,7 +25,7 @@ flowchart LR
 - **Hardware auto-tuning:** `auto` values for `device`, `batch`, `workers`, `cache` and `amp` are computed from the free VRAM / RAM / CPU at start.
 - **Leakage-safe split:** `split.group_regex` keeps all images of the same physical item in the same train/val/test split.
 - **Any recent YOLO:** YOLO26 by default, plus YOLO11, v10, v9, v8 or a custom `.yaml`.
-- **Web gateway:** role-based access (user / admin), per-user job and dataset limits, per-job server share (run 1 to 4 jobs at once), zip-bomb and disk-space guards, cookie sign-in with lockout, live charts (precision, recall, mAP50, mAP50-95) with plain-language advice, and a self-test (`scripts/test_web.py`).
+- **Web gateway:** role-based access (user / admin), per-user job and dataset limits, per-job server share (run 1 to 4 jobs at once), zip-bomb and disk-space guards, same-origin request checks, cookie sign-in with lockout, live charts (precision, recall, mAP50, mAP50-95) with plain-language advice, and a self-test (`scripts/test_web.py`).
 
 ## Requirements
 
@@ -103,7 +103,7 @@ Base weights (`*.pt`) are not stored in the repo; Ultralytics downloads them int
 
 ## Notes
 
-- The web page is plain HTTP. For use outside a trusted network, put an HTTPS reverse proxy in front.
+- The web page is plain HTTP by default. For use outside a trusted network, put an HTTPS reverse proxy in front. The gateway honors `X-Forwarded-Proto: https` and marks session cookies as `Secure` when HTTPS is in use.
 - `data/gateway.db` stores the SMTP password in plain text; keep that folder private.
 - Behind a corporate proxy that re-signs HTTPS, see the model-download section of the [troubleshooting guide](vision-web-gateway/docs/reference/Troubleshooting%20Guide.md).
 

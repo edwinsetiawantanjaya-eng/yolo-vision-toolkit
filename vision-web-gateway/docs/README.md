@@ -92,5 +92,5 @@ The server refuses the zip with a clear message when `classes.txt` is missing, t
 
 - One job runs at a time (one GPU). Jobs wait in order. If the server restarts, a running job is marked failed and waiting jobs continue.
 - Cancelling a running job kills the training; its result is lost.
-- Sign-in uses a cookie, 12 hours. Five wrong passwords lock that name for 5 minutes. The page is plain HTTP: for use beyond a trusted office network put an HTTPS reverse proxy in front.
+- Sign-in uses a cookie, 12 hours. Five wrong passwords lock that name for 5 minutes. The page is plain HTTP by default: for use beyond a trusted office network put an HTTPS reverse proxy in front. The gateway honors `X-Forwarded-Proto: https`, marks session cookies as `Secure`, and refuses browser state-changing requests from another origin.
 - Self-check: `.venv\Scripts\python scripts\test_web.py` (needs `pip install httpx`; runs a real 1-epoch CPU training, a few minutes).
