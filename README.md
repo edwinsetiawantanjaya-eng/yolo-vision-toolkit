@@ -2,6 +2,9 @@
 
 No-code toolkit to label images, train an Ultralytics YOLO object detector, and run predictions, either on one PC (desktop GUI) or as a shared multi-user training server (web gateway). Built for engineers who need a vision model but do not want to write training code.
 
+> [!IMPORTANT]
+> This project is provided for evaluation and use under the terms of the [AGPL-3.0 license](LICENSE). It is not legal, security, safety, or compliance advice and does not guarantee model accuracy, availability, or suitability for a particular purpose. Review the licenses and terms of Ultralytics, X-AnyLabeling, model providers, and all installed dependencies before redistribution or commercial deployment. See [Third-Party Notices](THIRD_PARTY_NOTICES.md).
+
 ```mermaid
 flowchart LR
     A["annotation-tool<br/>draw boxes, export YOLO labels"] --> B{"Train where?"}
@@ -104,7 +107,7 @@ Base weights (`*.pt`) are not stored in the repo; Ultralytics downloads them int
 ## Notes
 
 - The web page is plain HTTP by default. For use outside a trusted network, put an HTTPS reverse proxy in front. The gateway honors `X-Forwarded-Proto: https` and marks session cookies as `Secure` when HTTPS is in use.
-- `data/gateway.db` stores the SMTP password in plain text; keep that folder private.
+- `data/gateway.db` stores the SMTP password in plain text. Protect the data directory with filesystem permissions and do not expose it through backups or shared storage.
 - Behind a corporate proxy that re-signs HTTPS, see the model-download section of the [troubleshooting guide](vision-web-gateway/docs/reference/Troubleshooting%20Guide.md).
 
 ## Credits
@@ -115,8 +118,20 @@ Base weights (`*.pt`) are not stored in the repo; Ultralytics downloads them int
 
 ## License
 
-AGPL-3.0 (see [LICENSE](LICENSE)), matching Ultralytics YOLO which this project builds on. Third-party tools keep their own licenses.
+AGPL-3.0 (see [LICENSE](LICENSE)). Third-party tools and downloaded model weights keep their own licenses and terms. See [NOTICE](NOTICE) and [Third-Party Notices](THIRD_PARTY_NOTICES.md).
 
 ## Author
 
 Edwin Setiawan Tanjaya, [linkedin.com/in/edwin-setiawan-tanjaya](https://www.linkedin.com/in/edwin-setiawan-tanjaya)
+
+## Disclaimer
+
+The toolkit is provided under the terms of the [AGPL-3.0 license](LICENSE),
+including its warranty disclaimer and limitation of liability. Training and
+prediction results depend on the data, model, hardware, configuration, and
+upstream dependencies. Validate results and configure authentication, network
+security, data retention, privacy, and compliance controls before using the
+gateway with real or sensitive data.
+
+YOLO Vision Toolkit is not affiliated with, endorsed by, or sponsored by
+Ultralytics, CVHub520, X-AnyLabeling, PyTorch, FastAPI, or Microsoft.
