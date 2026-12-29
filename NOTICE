@@ -1,0 +1,9 @@
+YOLO Vision Toolkit
+Copyright 2026 Edwin Setiawan Tanjaya
+
+This repository includes original toolkit code and documentation by the copyright
+holder above. Third-party software, model weights, and downloaded assets remain
+under their own licenses and terms. See THIRD_PARTY_NOTICES.md.
+
+This project is not affiliated with, endorsed by, or sponsored by Ultralytics,
+CVHub520, X-AnyLabeling, PyTorch, FastAPI, or Microsoft.

@@ -4,6 +4,11 @@
 
 Draw boxes on images and export them as YOLO labels for `vision-desktop`.
 
+The installed X-AnyLabeling application is a separate third-party work. Its
+license, notices, privacy terms, and behavior are controlled by the upstream
+project and package, not by this launcher. See the repository-level
+[Third-Party Notices](../../THIRD_PARTY_NOTICES.md).
+
 ## Open it (two clicks)
 1. First time on a PC: right-click `00.Setup_env.ps1` -> **Run with PowerShell**. It installs everything, then opens the tool.
 2. Later: double-click `app.py`.

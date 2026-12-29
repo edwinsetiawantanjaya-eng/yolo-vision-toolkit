@@ -2,6 +2,11 @@
 
 Users open a web page, upload a dataset zip, and the server trains a YOLO model for them. Everybody sees the queue, the admin can cancel, and the result is downloaded from the page. The training engine is the same as `vision-desktop` (`scripts/prepare_dataset.py` + `scripts/train.py`, settings in `configuration/config.yaml`).
 
+The gateway is provided under the repository's [AGPL-3.0 license](../../LICENSE).
+Ultralytics, downloaded model weights, and installed dependencies remain under
+their own licenses and terms. Review [Third-Party Notices](../../THIRD_PARTY_NOTICES.md)
+before redistribution or commercial deployment.
+
 Documentation vault for Obsidian (menu -> route -> function -> store, with flow charts): the folder `reference/` next to this file (open it with "Open folder as vault", start at `00 START HERE`).
 
 ## Start (on the server)
